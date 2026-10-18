@@ -470,11 +470,17 @@
       tagline:"adversarial tower defense · a foe that reads your board",
       note:"95 tests green" },
   ];
+  // Independent WASM projects publish themselves; cards open their own page.
+  const SITE_GAMES = [{
+    slug:"openxops", url:"/OpenXOPS-web/", rune:"🎯", name:"OpenXOPS", embed:false,
+    tagline:"a 2003-era FPS, revived in your browser",
+    note:"playable WASM preview · bring your own xops096.zip · opens in a new tab"
+  }];
   const cabinets = document.getElementById("cabinets");
   const buildCabinet = (g) => {
     const file  = g.file || (g.slug + ".html");
     const embed = "/tiny-games/" + g.slug + "/" + file;      // self-contained, same origin
-    const full  = "/tiny-games/" + g.slug + "/";             // the game's own page
+    const full  = g.url || ("/tiny-games/" + g.slug + "/");   // standalone projects may supply their own page
     // Games can opt out of iframe play via games.json ("embed": false) —
     // heavy pages (e.g. tarot's inlined deck) open fullscreen instead.
     const embeddable = g.embed !== false;
@@ -529,7 +535,7 @@
     .then(r => r.ok ? r.json() : Promise.reject(new Error("no manifest")))
     .then(list => (Array.isArray(list) && list.length) ? list : FALLBACK_GAMES)
     .catch(() => FALLBACK_GAMES)
-    .then(list => list.forEach(buildCabinet));
+    .then(list => [...list.filter(g => !SITE_GAMES.some(s => s.slug === g.slug)), ...SITE_GAMES].forEach(buildCabinet));
 
   /* ---------- workings grid ---------- */
   const WORK = [
