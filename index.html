@@ -565,16 +565,18 @@
   /* ---------- psy (same cross-repo hosting as SITE_GAMES) ---------- */
   // Each project publishes its own GitHub Pages site from its own repo, which
   // GitHub serves under this domain at /<repo>/. Cards open that page in a new tab.
-  // To add one: enable Pages in that repo, then add an entry here.
+  // To add one: enable Pages in that repo, then add an entry here (a full URL works for sites hosted elsewhere).
   const PSY = [{
     slug:"antenna", url:"/antenna/", rune:"📡", name:"antenna", embed:false, cta:"Open the experiment",
     tagline:"can you nudge a random stream? · hold, will it HI or LO",
     note:"20 holds, then an honest permutation test against chance · demo of an open psi experiment · opens in a new tab"
-  }
-  // Astral projection project: fill in once its repo and Pages path are confirmed.
-  // , { slug:"<repo>", url:"/<repo>/", rune:"🌌", name:"<name>", embed:false, cta:"Open",
-  //     tagline:"<one line>", note:"<details> · opens in a new tab" }
-  ];
+  }, {
+    // Hosted on another account's Pages site, so it links out directly rather than via /<repo>/.
+    slug:"remoteview", url:"https://popularnoises.github.io/remoteview.html", rune:"🌍", name:"remote view",
+    embed:false, cta:"Open the experiment",
+    tagline:"can you see? · a target on the globe, then the reveal",
+    note:"astral projection and remote viewing practice · show the globe and search the location to check · opens in a new tab"
+  }];
   const psyCabinets = document.getElementById("psy-cabinets");
   PSY.forEach(g => buildCabinet(g, psyCabinets));
 
