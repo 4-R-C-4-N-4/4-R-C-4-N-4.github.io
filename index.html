@@ -179,6 +179,10 @@
   .poster:hover .summon{background:var(--gold);color:#0a0a12;box-shadow:0 0 30px rgba(196,163,90,.4)}
   .cab-cta{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:26px}
 
+  /* ---------- psy (reuses the games cabinets) ---------- */
+  #psy{background:
+    radial-gradient(80% 60% at 50% 0%,rgba(10,24,30,.5),transparent 70%)}
+
   /* ---------- workings ---------- */
   .work-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:1px;
     background:var(--line-soft);border:1px solid var(--line-soft);margin-top:52px}
@@ -232,6 +236,7 @@
   <div class="navlinks">
     <a href="#great-work">Guru</a>
     <a href="#chrysopoeia">Chrysopoeia</a>
+    <a href="#psy">Psy</a>
     <a href="#adversary">Play</a>
     <a href="#workings">Repos</a>
     <a class="gh" href="https://github.com/4-R-C-4-N-4" target="_blank" rel="noopener">GitHub ↗</a>
@@ -340,9 +345,21 @@
   </div>
 </section>
 
-<!-- ══════════ III · THE ADVERSARY / GAMES ══════════ -->
+<!-- ══════════ III · THE SUBTLE / PSY ══════════ -->
+<section class="section" id="psy">
+  <div class="eyebrow reveal"><span class="num">·&nbsp;III&nbsp;·</span> Psy <span class="rule"></span></div>
+  <div class="play-head">
+    <h2 class="h-lg reveal d1">Experiments at the edge</h2>
+    <p class="lead reveal d2">Open experiments in the old questions of mind and matter: can intention nudge a
+      random stream, can the mind travel without the body. Each one is built to answer honestly,
+      <em>including when the answer is nothing.</em></p>
+  </div>
+  <div class="cabinets reveal d2" id="psy-cabinets"></div>
+</section>
+
+<!-- ══════════ IV · THE ADVERSARY / GAMES ══════════ -->
 <section class="section" id="adversary">
-  <div class="eyebrow reveal"><span class="num">·&nbsp;III&nbsp;·</span> Games <span class="rule"></span></div>
+  <div class="eyebrow reveal"><span class="num">·&nbsp;IV&nbsp;·</span> Games <span class="rule"></span></div>
   <div class="play-head">
     <h2 class="h-lg reveal d1">Tiny minds, single files</h2>
     <p class="lead reveal d2">tiny-games is a run of experiments in plugging a small AI into one self-contained
@@ -357,9 +374,9 @@
   </div>
 </section>
 
-<!-- ══════════ IV · THE MINOR ARCANA / WORKINGS ══════════ -->
+<!-- ══════════ V · THE MINOR ARCANA / WORKINGS ══════════ -->
 <section class="section" id="workings">
-  <div class="eyebrow reveal"><span class="num">·&nbsp;IV&nbsp;·</span> Repositories <span class="rule"></span></div>
+  <div class="eyebrow reveal"><span class="num">·&nbsp;V&nbsp;·</span> Repositories <span class="rule"></span></div>
   <h2 class="h-lg reveal d1">Everything else</h2>
   <p class="lead reveal d2">The rest of the workshop — agents, protocols, renderers, and smaller experiments.
     Each repo keeps its own one-line description.</p>
@@ -480,16 +497,12 @@
     tagline:"a Dragon Force–style war of generals and armies",
     note:"conquer the map, pick each fight's troops, real-time battles · opens in a new tab"
   }, {
-    slug:"antenna", url:"/antenna/", rune:"📡", name:"antenna", embed:false,
-    tagline:"can you nudge a random stream? · hold, will it HI or LO",
-    note:"20 holds, then an honest permutation test against chance · demo of an open psi experiment · opens in a new tab"
-  }, {
     slug:"openxops", url:"/OpenXOPS-web/", rune:"🎯", name:"OpenXOPS", embed:false,
     tagline:"a 2003-era FPS, revived in your browser",
     note:"playable WASM preview · bring your own xops096.zip · opens in a new tab"
   }];
   const cabinets = document.getElementById("cabinets");
-  const buildCabinet = (g) => {
+  const buildCabinet = (g, into = cabinets) => {
     const file  = g.file || (g.slug + ".html");
     const embed = "/tiny-games/" + g.slug + "/" + file;      // self-contained, same origin
     const full  = g.url || ("/tiny-games/" + g.slug + "/");   // standalone projects may supply their own page
@@ -502,9 +515,9 @@
       '<div class="screen"><div class="poster" role="button" tabindex="0" aria-label="' + (embeddable ? "Summon " : "Open ") + g.name + '">' +
         '<div class="rune">' + g.rune + '</div><div class="nm">' + g.name + '</div>' +
         '<div class="tl">' + g.tagline + '</div><div class="summon">' + (embeddable ? 'Summon ▸' : 'Open fullscreen ↗') + '</div></div></div>' +
-      '<div class="cab-cta"><a class="btn" href="' + full + '" target="_blank" rel="noopener">Play fullscreen <span class="arw">↗</span></a>' +
+      '<div class="cab-cta"><a class="btn" href="' + full + '" target="_blank" rel="noopener">' + (g.cta || "Play fullscreen") + ' <span class="arw">↗</span></a>' +
         (g.note ? '<span class="cab-note">' + g.note + '</span>' : '') + '</div>';
-    cabinets.appendChild(cab);
+    into.appendChild(cab);
     const screenEl = cab.querySelector(".screen");
     const poster = cab.querySelector(".poster");
     const summon = () => {
@@ -547,7 +560,23 @@
     .then(r => r.ok ? r.json() : Promise.reject(new Error("no manifest")))
     .then(list => (Array.isArray(list) && list.length) ? list : FALLBACK_GAMES)
     .catch(() => FALLBACK_GAMES)
-    .then(list => [...list.filter(g => !SITE_GAMES.some(s => s.slug === g.slug)), ...SITE_GAMES].forEach(buildCabinet));
+    .then(list => [...list.filter(g => !SITE_GAMES.some(s => s.slug === g.slug)), ...SITE_GAMES].forEach(g => buildCabinet(g)));
+
+  /* ---------- psy (same cross-repo hosting as SITE_GAMES) ---------- */
+  // Each project publishes its own GitHub Pages site from its own repo, which
+  // GitHub serves under this domain at /<repo>/. Cards open that page in a new tab.
+  // To add one: enable Pages in that repo, then add an entry here.
+  const PSY = [{
+    slug:"antenna", url:"/antenna/", rune:"📡", name:"antenna", embed:false, cta:"Open the experiment",
+    tagline:"can you nudge a random stream? · hold, will it HI or LO",
+    note:"20 holds, then an honest permutation test against chance · demo of an open psi experiment · opens in a new tab"
+  }
+  // Astral projection project: fill in once its repo and Pages path are confirmed.
+  // , { slug:"<repo>", url:"/<repo>/", rune:"🌌", name:"<name>", embed:false, cta:"Open",
+  //     tagline:"<one line>", note:"<details> · opens in a new tab" }
+  ];
+  const psyCabinets = document.getElementById("psy-cabinets");
+  PSY.forEach(g => buildCabinet(g, psyCabinets));
 
   /* ---------- workings grid ---------- */
   const WORK = [
